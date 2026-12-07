@@ -570,14 +570,14 @@ input:focus-visible {
 .text-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .text-input {
   flex: 1;
   min-width: 0;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 12px;
   border-radius: 12px;
   border: none;
   background: var(--bg-control);
@@ -593,13 +593,14 @@ input:focus-visible {
 
 .pill-toggle {
   height: 44px;
-  padding: 0 16px;
+  padding: 0 12px;
   border-radius: 12px;
   background: var(--bg-control);
   color: var(--ink-secondary);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pill-toggle.is-on {
@@ -608,10 +609,57 @@ input:focus-visible {
   font-weight: 600;
 }
 
+.size-stepper {
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--bg-control);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.size-step-btn {
+  width: 32px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.size-step-btn:disabled {
+  color: var(--ink-secondary);
+  opacity: 0.35;
+}
+
+.size-step-input {
+  width: 34px;
+  height: 36px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink-primary);
+}
+
+.size-step-input:focus {
+  background: var(--bg-control-hover);
+}
+
 @media (hover: hover) {
   .pill-toggle:hover:not(.is-on) {
     background: var(--bg-control-hover);
     color: var(--ink-primary);
+  }
+  .size-step-btn:hover:not(:disabled),
+  .size-step-input:hover {
+    background: var(--bg-control-hover);
   }
 }
 

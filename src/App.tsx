@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Add } from 'reicon-react/icons/Add';
 import { Ban } from 'reicon-react/icons/Ban';
 import { Check } from 'reicon-react/icons/Check';
 import { ChevronDown } from 'reicon-react/icons/ChevronDown';
 import { Download } from 'reicon-react/icons/Download';
+import { Minus } from 'reicon-react/icons/Minus';
 import { Pipette } from 'reicon-react/icons/Pipette';
 import { Sliders } from 'reicon-react/icons/Sliders';
 import { Sparkle } from 'reicon-react/icons/Sparkle';
@@ -33,6 +35,10 @@ const DEFAULT_TRANSFORM: TextTransform = {
   stretchY: 1.54,
   rotation: 0,
 };
+
+const MIN_FONT_SIZE = 10;
+const MAX_FONT_SIZE = 52;
+const FONT_SIZE_STEP = 2;
 
 type PanelTab = 'text' | 'color' | 'filter';
 type FilterPresetId = 'film' | 'soft' | 'bold' | 'night';
@@ -138,6 +144,7 @@ export const App: React.FC = () => {
   const [fontId, setFontId] = useState<string>(FONT_OPTIONS[0].id);
 
   const [transform, setTransform] = useState<TextTransform>(DEFAULT_TRANSFORM);
+  const [sizeDraft, setSizeDraft] = useState<string | null>(null);
   const [profile, setProfile] = useState<ImageColorProfile | null>(null);
   const [swatches, setSwatches] = useState<ClashSwatch[]>([]);
   const [selectedColor, setSelectedColor] = useState<string>('#181818');
@@ -300,6 +307,31 @@ export const App: React.FC = () => {
     };
     setTransform(next);
     handleTransformCommit(next);
+  };
+
+  const fontSizeValue = Math.round(transform.scale * 100);
+
+  const handleSetFontSize = (size: number) => {
+    const clamped = Math.max(MIN_FONT_SIZE, Math.min(MAX_FONT_SIZE, Math.round(size)));
+    const next: TextTransform = {
+      ...transform,
+      scale: Math.round(clamped) / 100,
+    };
+    setTransform(next);
+    handleTransformCommit(next);
+  };
+
+  const handleStepFontSize = (delta: number) => {
+    setSizeDraft(null);
+    handleSetFontSize(fontSizeValue + delta);
+  };
+
+  const commitSizeDraft = (raw: string) => {
+    setSizeDraft(null);
+    const parsed = parseInt(raw.trim(), 10);
+    if (!Number.isNaN(parsed)) {
+      handleSetFontSize(parsed);
+    }
   };
 
   const handlePurifyColor = () => {
@@ -535,6 +567,59 @@ export const App: React.FC = () => {
                   >
                     +句号。
                   </button>
+                  <div className="size-stepper" role="group" aria-label="字号大小">
+                    <button
+                      type="button"
+                      className="size-step-btn"
+                      aria-label="减小字号"
+                      disabled={fontSizeValue <= MIN_FONT_SIZE}
+                      onClick={() => handleStepFontSize(-FONT_SIZE_STEP)}
+                    >
+                      <span className="reicon-box">
+                        <Minus size={18} strokeWidth={1.5} />
+                      </span>
+                    </button>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={3}
+                      className="size-step-input"
+                      aria-label="字号数值"
+                      value={sizeDraft !== null ? sizeDraft : String(fontSizeValue)}
+                      onFocus={(e) => {
+                        setSizeDraft(String(fontSizeValue));
+                        e.currentTarget.select();
+                      }}
+                      onChange={(e) => {
+                        const digitsOnly = e.target.value.replace(/[^\d]/g, '');
+                        setSizeDraft(digitsOnly);
+                      }}
+                      onBlur={() => {
+                        if (sizeDraft !== null) commitSizeDraft(sizeDraft);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          if (sizeDraft !== null) commitSizeDraft(sizeDraft);
+                          e.currentTarget.blur();
+                        } else if (e.key === 'Escape') {
+                          setSizeDraft(null);
+                          e.currentTarget.blur();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="size-step-btn"
+                      aria-label="增大字号"
+                      disabled={fontSizeValue >= MAX_FONT_SIZE}
+                      onClick={() => handleStepFontSize(FONT_SIZE_STEP)}
+                    >
+                      <span className="reicon-box">
+                        <Add size={18} strokeWidth={1.5} />
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 <SpringSegmentedBar
